@@ -6,6 +6,11 @@ set(SDK_LIBRARY_SHARED livox_lidar_sdk_shared)
 add_library(${SDK_LIBRARY_STATIC} STATIC "")
 add_library(${SDK_LIBRARY_SHARED} SHARED "")
 
+# Bind the library's own symbols inside it, the bundled spdlog 1.3 among them. Otherwise the system spdlog 1.12
+# that ROS loads replaces some of them (logger destructor, typeinfo) in a ROS process, which is undefined
+# behaviour when the SDK's logger is destroyed at exit.
+target_link_options(${SDK_LIBRARY_SHARED} PRIVATE "-Wl,-Bsymbolic")
+
 set(LIVOX_SDK_MAJOR_VERSION "0")
 set(LIVOX_SDK_MINOR_VERSION "0")
 set(LIVOX_SDK_PATCH_VERSION "2")
